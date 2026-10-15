@@ -15,6 +15,10 @@ Then open [http://localhost:3000](http://localhost:3000). Research data is store
 in `data/research-atlas.sqlite` and survives ordinary container restarts. Stop the
 application with `docker compose down`; this does not delete the database.
 
+The index provides the expandable reading tree. The dedicated **Atlas map** at
+`/map` lays out every node and parent-child connection at once; every node is a
+direct link to its Primer, local Map, and Library.
+
 On its first run, the application creates the root node **Irregular Multivariate
 Time Series**, its first methodological directions, and a small verified starter
 Library. Seeding occurs only when the database contains no nodes.

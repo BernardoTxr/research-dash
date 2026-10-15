@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -17,9 +17,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <span>Research Atlas</span>
         </Link>
-        <div className="local-status">
-          <span className="status-dot" aria-hidden="true" />
-          Local workspace
+        <div className="header-actions">
+          <nav className="site-nav" aria-label="Primary navigation">
+            <NavLink to="/" end>
+              Index
+            </NavLink>
+            <NavLink to="/map">Atlas map</NavLink>
+          </nav>
+          <div className="local-status">
+            <span className="status-dot" aria-hidden="true" />
+            Local workspace
+          </div>
         </div>
       </header>
       {children}

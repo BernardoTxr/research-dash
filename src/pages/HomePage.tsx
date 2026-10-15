@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api";
 import { ResearchTree } from "../components/ResearchTree";
 import type { TreeNode } from "../types";
@@ -86,6 +87,9 @@ export function HomePage() {
       <section className="map-surface" aria-labelledby="map-title">
         <div className="map-heading">
           <h2 id="map-title">Research map</h2>
+          <Link to="/map" className="full-map-link">
+            View entire atlas <span aria-hidden="true">→</span>
+          </Link>
         </div>
 
         {loading ? <div className="loading-line">Opening the atlas…</div> : null}
