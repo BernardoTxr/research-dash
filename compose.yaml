@@ -1,0 +1,13 @@
+services:
+  app:
+    build:
+      context: .
+    user: "${ATLAS_UID:-1000}:${ATLAS_GID:-1000}"
+    environment:
+      PORT: "3000"
+      ATLAS_DB_PATH: /data/research-atlas.sqlite
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

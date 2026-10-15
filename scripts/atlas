@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+set -eu
+
+if ! docker compose ps --status running --quiet app | grep -q .; then
+  echo "Research Atlas is not running. Start it with: docker compose up --build -d" >&2
+  exit 1
+fi
+
+docker compose exec -T app node dist-server/server/cli.js "$@"
