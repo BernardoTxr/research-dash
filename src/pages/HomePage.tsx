@@ -66,10 +66,6 @@ export function HomePage() {
         <div className="home-title-row">
           <div>
             <h1>A map for thinking in directions.</h1>
-            <p>
-              Open an area, understand its shape, and let each question lead to one deliberate
-              branch.
-            </p>
           </div>
           <label className="tree-search">
             <span className="sr-only">Search research nodes</span>
@@ -90,7 +86,6 @@ export function HomePage() {
       <section className="map-surface" aria-labelledby="map-title">
         <div className="map-heading">
           <h2 id="map-title">Research map</h2>
-          <p>Expand a branch, or select its title to enter.</p>
         </div>
 
         {loading ? <div className="loading-line">Opening the atlas…</div> : null}
@@ -117,11 +112,6 @@ export function HomePage() {
         ) : null}
       </section>
 
-      <footer className="home-footer">
-        <p>
-          The map is maintained through Codex. This interface changes only your paper comments.
-        </p>
-      </footer>
     </main>
   );
 }

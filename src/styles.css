@@ -97,15 +97,21 @@ summary:focus-visible {
 }
 
 .wordmark-mark {
-  width: 27px;
-  height: 27px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 14px;
-  line-height: 1;
+  width: 32px;
+  height: 28px;
+  display: block;
+  color: var(--accent);
+}
+
+.wordmark-mark svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--surface);
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.45;
 }
 
 .local-status {
