@@ -101,6 +101,35 @@ The map is persistent. A new Codex conversation should be able to read the
 workspace, understand its structure, and add a new research direction or paper
 without requiring the researcher to explain the project again.
 
+### Development checks
+
+The Docker Compose command above remains the normal installation path. For
+contributors working directly on the code, use Node.js 24 and run:
+
+```bash
+npm ci
+npm test
+npm run build
+npm start
+```
+
+The tests create temporary SQLite databases. They check the curated starter map,
+paper comments, idempotent research imports, and preservation of existing data
+when the database is reopened. `npm run build` compiles both the API and web
+interface; `npm start` serves the result at `http://localhost:3000`.
+
+Optional environment variables:
+
+| Variable | Default | Applies to |
+| --- | --- | --- |
+| `ATLAS_UID`, `ATLAS_GID` | `1000`, `1000` | Compose container user and ownership of files written to `data/` |
+| `PORT` | `3000` | Native Node server; Compose sets the container port to `3000` |
+| `ATLAS_DB_PATH` | `./data/research-atlas.sqlite` | Native Node server and CLI; Compose sets `/data/research-atlas.sqlite` |
+
+For a separate local development database, start with
+`ATLAS_DB_PATH=/path/to/development.sqlite npm start`. This does not change the
+Compose volume or the canonical one-command setup.
+
 ## Product principles
 
 ### Progressive exploration
