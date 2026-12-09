@@ -45,6 +45,10 @@ app.get("/api/nodes/:id", (request, response) => {
   response.json(node);
 });
 
+app.get("/api/papers", (_request, response) => {
+  response.json(repository.getPaperLookup());
+});
+
 app.post("/api/papers/:paperId/comments", (request, response) => {
   const bodyMd = request.body?.bodyMd;
   if (typeof bodyMd !== "string") {

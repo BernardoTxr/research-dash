@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api";
+import { PaperLookup } from "../components/PaperLookup";
 import type { TreeNode } from "../types";
 
 interface TreeEdge {
@@ -46,6 +47,11 @@ function AtlasBranch({ node, depth = 0 }: { node: TreeNode; depth?: number }) {
 }
 
 export function AtlasPage() {
+  const [params] = useSearchParams();
+  return params.get("view") === "papers" ? <PaperLookup /> : <AtlasMap />;
+}
+
+function AtlasMap() {
   const [tree, setTree] = useState<TreeNode[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -124,7 +130,10 @@ export function AtlasPage() {
           <p className="eyebrow">Entire atlas</p>
           <h1>Every direction, one view.</h1>
         </div>
-        {!loading && !error ? <p>{nodeCount} nodes · select any node to enter</p> : null}
+        <div className="map-actions">
+          {!loading && !error ? <span>{nodeCount} nodes</span> : null}
+          <Link to="/map?view=papers" className="full-map-link">Find a paper</Link>
+        </div>
       </header>
 
       {loading ? <div className="loading-line">Drawing the atlas…</div> : null}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Paper, PaperComment } from "../types";
 import { api } from "../api";
 import { CommentEditor } from "./CommentEditor";
@@ -16,14 +16,31 @@ function formatDate(value: string): string {
 
 interface PaperCardProps {
   paper: Paper;
+  selected: boolean;
+  onClearSelection: () => void;
   onCommentsChange: (comments: PaperComment[]) => void;
 }
 
-export function PaperCard({ paper, onCommentsChange }: PaperCardProps) {
-  const [expanded, setExpanded] = useState(false);
+export function PaperCard({ paper, selected, onClearSelection, onCommentsChange }: PaperCardProps) {
+  const [manuallyExpanded, setManuallyExpanded] = useState(false);
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const expanded = selected || manuallyExpanded;
+
+  useEffect(() => {
+    if (selected) {
+      cardRef.current?.scrollIntoView({ block: "start" });
+      titleRef.current?.focus({ preventScroll: true });
+    }
+  }, [selected]);
+
+  function toggleDetails() {
+    setManuallyExpanded(!expanded);
+    if (selected) onClearSelection();
+  }
 
   async function addComment(bodyMd: string) {
     const comment = await api.createComment(paper.id, bodyMd);
@@ -51,7 +68,7 @@ export function PaperCard({ paper, onCommentsChange }: PaperCardProps) {
   }
 
   return (
-    <article className="paper-card">
+    <article className="paper-card" ref={cardRef}>
       <div className="paper-heading">
         <div>
           <div className="paper-kicker">
@@ -59,7 +76,7 @@ export function PaperCard({ paper, onCommentsChange }: PaperCardProps) {
             {paper.year ? <span>{paper.year}</span> : null}
             {paper.venue ? <span>{paper.venue}</span> : null}
           </div>
-          <h3>{paper.title}</h3>
+          <h3 ref={titleRef} tabIndex={selected ? -1 : undefined}>{paper.title}</h3>
           <p className="paper-authors">{paper.authors.join(", ")}</p>
         </div>
         {paper.pdfUrl ? (
@@ -84,7 +101,7 @@ export function PaperCard({ paper, onCommentsChange }: PaperCardProps) {
         type="button"
         className="details-toggle"
         aria-expanded={expanded}
-        onClick={() => setExpanded((current) => !current)}
+        onClick={toggleDetails}
       >
         {expanded ? "Hide paper details" : "Read paper details"}
         <span aria-hidden="true">{expanded ? "↑" : "↓"}</span>

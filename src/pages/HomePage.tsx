@@ -87,9 +87,12 @@ export function HomePage() {
       <section className="map-surface" aria-labelledby="map-title">
         <div className="map-heading">
           <h2 id="map-title">Research map</h2>
-          <Link to="/map" className="full-map-link">
-            View entire atlas <span aria-hidden="true">→</span>
-          </Link>
+          <div className="map-actions">
+            <Link to="/map?view=papers" className="full-map-link">Find a paper</Link>
+            <Link to="/map" className="full-map-link">
+              View entire atlas <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
 
         {loading ? <div className="loading-line">Opening the atlas…</div> : null}

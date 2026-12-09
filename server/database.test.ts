@@ -5,9 +5,9 @@ import { join } from "node:path";
 import test from "node:test";
 import { ResearchRepository } from "./database.js";
 
-function withRepository(run: (repository: ResearchRepository) => void): void {
+function withRepository(run: (repository: ResearchRepository) => void, seed = true): void {
   const directory = mkdtempSync(join(tmpdir(), "research-atlas-"));
-  const repository = new ResearchRepository(join(directory, "test.sqlite"));
+  const repository = new ResearchRepository(join(directory, "test.sqlite"), seed);
   try {
     run(repository);
   } finally {
@@ -144,4 +144,59 @@ test("does not reseed an existing researcher's database", () => {
     if (repository.db.isOpen) repository.close();
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test("lists each paper once with every linked direction and no notes or summaries", () => {
+  withRepository((repository) => {
+    repository.applyBundle({
+      nodes: [
+        { id: "zeta", title: "Zeta methods", type: "method" },
+        { id: "alpha", title: "Alpha methods", type: "method" },
+      ],
+      papers: [
+        { id: "unassociated", title: "Zeta study" },
+        {
+          id: "shared",
+          title: "Alpha study",
+          authors: ["Researcher One", "Researcher Two"],
+          year: 2020,
+          venue: "Journal",
+          canonicalUrl: "https://example.com/paper",
+          pdfUrl: "https://example.com/paper.pdf",
+          abstract: "An abstract for the detailed Library entry.",
+        },
+      ],
+      nodePapers: [
+        { nodeId: "zeta", paperId: "shared", importanceMd: "A comparison." },
+        { nodeId: "alpha", paperId: "shared", importanceMd: "An entry point." },
+      ],
+    });
+    repository.createComment("shared", "A note for the detailed Library entry.");
+
+    assert.deepEqual(repository.getPaperLookup(), [
+      {
+        id: "shared",
+        title: "Alpha study",
+        authors: ["Researcher One", "Researcher Two"],
+        year: 2020,
+        venue: "Journal",
+        canonicalUrl: "https://example.com/paper",
+        pdfUrl: "https://example.com/paper.pdf",
+        directions: [
+          { id: "alpha", title: "Alpha methods" },
+          { id: "zeta", title: "Zeta methods" },
+        ],
+      },
+      {
+        id: "unassociated",
+        title: "Zeta study",
+        authors: [],
+        year: null,
+        venue: "",
+        canonicalUrl: null,
+        pdfUrl: null,
+        directions: [],
+      },
+    ]);
+  }, false);
 });

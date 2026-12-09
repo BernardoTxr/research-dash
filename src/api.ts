@@ -1,4 +1,4 @@
-import type { NodeDetail, PaperComment, TreeNode } from "./types";
+import type { NodeDetail, PaperComment, PaperLookupEntry, TreeNode } from "./types";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -21,6 +21,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   tree: () => request<TreeNode[]>("/api/tree"),
   node: (id: string) => request<NodeDetail>(`/api/nodes/${encodeURIComponent(id)}`),
+  papers: () => request<PaperLookupEntry[]>("/api/papers"),
   createComment: (paperId: string, bodyMd: string) =>
     request<PaperComment>(`/api/papers/${encodeURIComponent(paperId)}/comments`, {
       method: "POST",

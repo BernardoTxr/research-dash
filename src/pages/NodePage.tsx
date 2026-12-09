@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { Markdown } from "../components/Markdown";
 import { PaperCard } from "../components/PaperCard";
@@ -9,22 +9,53 @@ type Tab = "primer" | "map" | "library";
 
 export function NodePage() {
   const { nodeId } = useParams<{ nodeId: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get("view");
+  const tab: Tab = view === "map" || view === "library" ? view : "primer";
+  const selectedPaperId = tab === "library" ? searchParams.get("paper") : null;
   const [node, setNode] = useState<NodeDetail | null>(null);
-  const [tab, setTab] = useState<Tab>("primer");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!nodeId) return;
+    let active = true;
+    setNode(null);
     setLoading(true);
     setError(null);
-    setTab("primer");
     api
       .node(nodeId)
-      .then(setNode)
-      .catch((caught) => setError(caught instanceof Error ? caught.message : "Could not load the node."))
-      .finally(() => setLoading(false));
+      .then((loadedNode) => {
+        if (active) setNode(loadedNode);
+      })
+      .catch((caught) => {
+        if (active) setError(caught instanceof Error ? caught.message : "Could not load the node.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [nodeId]);
+
+  function changeTab(nextTab: Tab) {
+    if (nextTab === tab) return;
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("paper");
+    if (nextTab === "primer") {
+      nextParams.delete("view");
+    } else {
+      nextParams.set("view", nextTab);
+    }
+    setSearchParams(nextParams);
+  }
+
+  function clearPaperSelection() {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete("paper");
+    setSearchParams(nextParams, { replace: true });
+  }
 
   function updateComments(paperId: string, comments: PaperComment[]) {
     setNode((current) =>
@@ -39,7 +70,7 @@ export function NodePage() {
     );
   }
 
-  if (loading) {
+  if (loading || (node && node.id !== nodeId)) {
     return (
       <main className="node-page page-width">
         <div className="loading-line">Opening this direction…</div>
@@ -91,7 +122,7 @@ export function NodePage() {
             key={item}
             className={tab === item ? "active" : ""}
             aria-current={tab === item ? "page" : undefined}
-            onClick={() => setTab(item)}
+            onClick={() => changeTab(item)}
           >
             {item[0]?.toUpperCase() + item.slice(1)}
             {item === "library" && node.papers.length > 0 ? (
@@ -187,12 +218,17 @@ export function NodePage() {
                 ) : null}
               </div>
             </div>
+            {selectedPaperId && !node.papers.some((paper) => paper.id === selectedPaperId) ? (
+              <p className="error-panel" role="status">This paper is no longer in this Library.</p>
+            ) : null}
             {node.papers.length > 0 ? (
               <div className="paper-list">
                 {node.papers.map((paper) => (
                   <PaperCard
                     paper={paper}
                     key={paper.id}
+                    selected={paper.id === selectedPaperId}
+                    onClearSelection={clearPaperSelection}
                     onCommentsChange={(comments) => updateComments(paper.id, comments)}
                   />
                 ))}

@@ -19,6 +19,14 @@ The index provides the expandable reading tree. The dedicated **Atlas map** at
 `/map` lays out every node and parent-child connection at once; every node is a
 direct link to its Primer, local Map, and Library.
 
+Choose **Find a paper** from the index or the Atlas map to look up papers already
+in the workspace. The name field matches titles, authors, and stable paper IDs,
+which often include model names. The venue filter accepts stored venue names
+and common abbreviations such as ICML, ICLR, NeurIPS, and AAAI. Combine these
+with a publication year. Each paper appears once and links to its entry in every
+associated Library. The lookup filters and selected Library entry can be
+bookmarked.
+
 On its first run, the application creates the root node **Irregular Multivariate
 Time Series**, its first methodological directions, and a small verified starter
 Library. Seeding occurs only when the database contains no nodes.
@@ -465,9 +473,9 @@ its immediate children, indented beneath it. Expansion does not navigate away;
 selecting the title opens the node.
 
 The page remembers expanded branches locally. It contains no paper cards,
-activity feed, statistics, graph canvas, or secondary sidebars. A simple title
-search is the only global control required in the first version, and a quiet note
-explains that Codex maintains the map.
+activity feed, statistics, graph canvas, or secondary sidebars. A direction
+search filters the tree. **Find a paper** opens a separate lookup in the Atlas
+map for papers already in the workspace.
 
 ### Node page
 

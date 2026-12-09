@@ -59,6 +59,13 @@ export interface Paper {
   comments: PaperComment[];
 }
 
+export type PaperLookupEntry = Pick<
+  Paper,
+  "id" | "title" | "authors" | "year" | "venue" | "canonicalUrl" | "pdfUrl"
+> & {
+  directions: Array<Pick<ResearchNode, "id" | "title">>;
+};
+
 export interface NodeDetail extends ResearchNode {
   parent: ResearchNode | null;
   children: ResearchNode[];

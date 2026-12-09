@@ -11,6 +11,7 @@ import type {
   Paper,
   PaperComment,
   PaperInput,
+  PaperLookupEntry,
   ResearchBundle,
   ResearchNode,
   SourceDepth,
@@ -74,17 +75,23 @@ function mapComment(row: Row): PaperComment {
   };
 }
 
-function mapPaper(row: Row, comments: PaperComment[]): Paper {
+function mapPaperMetadata(row: Row): Omit<PaperLookupEntry, "directions"> {
   return {
     id: String(row.id),
     title: String(row.title),
     authors: parseJson<string[]>(row.authors_json, []),
     year: row.year === null ? null : Number(row.year),
     venue: String(row.venue ?? ""),
-    doi: asNullableString(row.doi),
-    arxivId: asNullableString(row.arxiv_id),
     canonicalUrl: asNullableString(row.canonical_url),
     pdfUrl: asNullableString(row.pdf_url),
+  };
+}
+
+function mapPaper(row: Row, comments: PaperComment[]): Paper {
+  return {
+    ...mapPaperMetadata(row),
+    doi: asNullableString(row.doi),
+    arxivId: asNullableString(row.arxiv_id),
     codeUrl: asNullableString(row.code_url),
     bibtex: String(row.bibtex ?? ""),
     abstract: String(row.abstract ?? ""),
@@ -525,6 +532,33 @@ The first map separates continuous-time dynamics, state-space formulations, grap
       })),
       papers,
     };
+  }
+
+  getPaperLookup(): PaperLookupEntry[] {
+    const rows = this.db
+      .prepare(`
+        SELECT p.id, p.title, p.authors_json, p.year, p.venue, p.canonical_url, p.pdf_url,
+               n.id AS direction_id, n.title AS direction_title
+        FROM papers p
+        LEFT JOIN node_papers np ON np.paper_id = p.id
+        LEFT JOIN nodes n ON n.id = np.node_id
+        ORDER BY p.title COLLATE NOCASE, p.id, n.title COLLATE NOCASE, n.id
+      `)
+      .all() as Row[];
+
+    const papers = new Map<string, PaperLookupEntry>();
+    for (const row of rows) {
+      const id = String(row.id);
+      let paper = papers.get(id);
+      if (!paper) {
+        paper = { ...mapPaperMetadata(row), directions: [] };
+        papers.set(id, paper);
+      }
+      if (typeof row.direction_id === "string") {
+        paper.directions.push({ id: row.direction_id, title: String(row.direction_title) });
+      }
+    }
+    return [...papers.values()];
   }
 
   getPaperComments(paperId: string): PaperComment[] {
