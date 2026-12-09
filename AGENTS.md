@@ -125,6 +125,28 @@ directly:
 to control manual ordering. It does not accept comments. Inspect the current node
 before applying changes, then inspect it again and report the result.
 
+### LaTeX write safety
+
+JavaScript string literals can silently corrupt LaTeX before a research bundle
+reaches SQLite. In an ordinary JavaScript string or template literal, a single
+backslash starts a JavaScript escape: for example, `\theta` is interpreted as a
+tab followed by `heta`, `\right` starts with a carriage return, and unsupported
+escapes such as `\mathcal` can lose the backslash. JSON serialization then
+faithfully persists the already-corrupted text.
+
+When generating an `atlas apply` bundle in JavaScript, construct every Markdown
+field containing LaTeX with a tagged raw template, for example:
+
+```js
+const primerMd = String.raw`The posterior is $p(\theta \mid \mathcal O)$.`;
+```
+
+If a raw template cannot be used, double every LaTeX backslash in the actual
+JavaScript source. After applying the bundle, read the node back through
+`./scripts/atlas node <node-id>` and verify that commands such as `\theta`,
+`\mathcal`, `\mid`, `\int`, and `\Delta` remain literal and that no tab,
+carriage-return, backspace, or form-feed control characters occur in Markdown.
+
 ## Implementation constraints
 
 - Keep the interface minimalist, academic, and reading-centered.
